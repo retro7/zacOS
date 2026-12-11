@@ -1,6 +1,7 @@
 # Core system of every zacOS image. One package (or several) per line.
 # Optional tag in front of a line: [dev] / [full] (PROFILE), [browser=falkon|firefox] (BROWSER).
-# Lists are installed with --no-install-recommends: name what we need explicitly.
+# Lists are installed WITH Recommends (Ubuntu's tested dependency closure);
+# unwanted recommended packages are listed in exclude.list with a reason.
 
 # init, logging, device management
 systemd systemd-sysv systemd-resolved systemd-timesyncd udev dbus kmod
@@ -12,6 +13,8 @@ sudo bash-completion less nano ca-certificates
 procps psmisc file lsof htop curl
 iproute2 iputils-ping
 apt-utils
+# security baseline: mandatory access control, automatic security updates
+apparmor unattended-upgrades
 # networking
 network-manager
 # power and thermal management

@@ -1,0 +1,6 @@
+# Packages that Recommends would pull in but zacOS deliberately leaves out.
+# Applied at build time only (apt's "pkg-" syntax on the install command), never
+# pinned in the image: users can still install any of them. One package per
+# line with a reason; the same [dev]/[full]/[browser=...] tags as the other lists.
+# scripts/40-rootfs.sh fails if a Recommends of an installed package is
+# unsatisfied and none of its alternatives is listed here.

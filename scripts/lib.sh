@@ -121,7 +121,7 @@ declare -a ZACOS_MOUNTS=()
 _zacos_mount() {
     # _zacos_mount MOUNTPOINT mount-args... — mount and register for cleanup.
     local mp="$1"; shift
-    mkdir -p -- "${mp}"
+    [[ -e "${mp}" ]] || mkdir -p -- "${mp}"
     mount "$@" "${mp}"
     ZACOS_MOUNTS+=("${mp}")
 }
@@ -136,9 +136,31 @@ chroot_mount() {
     [[ -z "$(mounts_below "${root}")" ]] || die "'${root}' already has mounts below it"
 
     _zacos_mount "${root}/proc"    -t proc   -o nosuid,nodev,noexec proc
+    # Maintainer scripts must not change host kernel settings.
+    _zacos_mount "${root}/proc/sys" --bind "${root}/proc/sys"
+    mount -o remount,bind,ro "${root}/proc/sys"
+    if [[ -e "${root}/proc/sysrq-trigger" ]]; then
+        _zacos_mount "${root}/proc/sysrq-trigger" --bind "${root}/proc/sysrq-trigger"
+        mount -o remount,bind,ro "${root}/proc/sysrq-trigger"
+    fi
     _zacos_mount "${root}/sys"     -t sysfs  -o ro,nosuid,nodev,noexec sysfs
-    _zacos_mount "${root}/dev"     --bind /dev
-    _zacos_mount "${root}/dev/pts" --bind /dev/pts
+    # A private /dev: nodev tmpfs with only the standard pseudo-devices
+    # (individually bind-mounted from the host), a private devpts instance and
+    # no block devices, so nothing in the chroot can reach the host's disks.
+    _zacos_mount "${root}/dev"     -t tmpfs  -o mode=0755,nosuid,nodev,size=8m tmpfs
+    local d
+    for d in null zero full random urandom tty console; do
+        [[ -c "/dev/${d}" ]] || die "host /dev/${d} is not a character device"
+        : > "${root}/dev/${d}"
+        _zacos_mount "${root}/dev/${d}" --bind "/dev/${d}"
+    done
+    _zacos_mount "${root}/dev/pts" -t devpts -o newinstance,ptmxmode=0666,mode=0620,gid=5 devpts
+    ln -s pts/ptmx "${root}/dev/ptmx"
+    ln -s /proc/self/fd "${root}/dev/fd"
+    ln -s /proc/self/fd/0 "${root}/dev/stdin"
+    ln -s /proc/self/fd/1 "${root}/dev/stdout"
+    ln -s /proc/self/fd/2 "${root}/dev/stderr"
+    _zacos_mount "${root}/dev/shm" -t tmpfs  -o mode=1777,nosuid,nodev tmpfs
     _zacos_mount "${root}/run"     -t tmpfs  -o mode=0755,nosuid,nodev tmpfs
     mkdir -p -- "${APT_CACHE_DIR}/partial"
     _zacos_mount "${root}/var/cache/apt/archives" --bind "${APT_CACHE_DIR}"
@@ -157,6 +179,20 @@ chroot_mount() {
     # Never start services inside the chroot (PLAN.md 4.5).
     printf '#!/bin/sh\n# zacOS build: do not start services in the chroot\nexit 101\n' > "${root}/usr/sbin/policy-rc.d"
     chmod 0755 "${root}/usr/sbin/policy-rc.d"
+
+    assert_chroot_isolated "${root}"
+}
+
+# assert_chroot_isolated ROOT — fail unless the prepared chroot shows no block
+# device and has a read-only /proc/sys.
+assert_chroot_isolated() {
+    local root="$1" blk
+    blk="$(find "${root}/dev" -xdev -type b 2>/dev/null | head -n 5)"
+    [[ -z "${blk}" ]] || die "block device nodes visible in chroot ${root}: ${blk}"
+    awk -v mp="${root}/proc/sys" '$5 == mp { split($6, o, ","); for (i in o) if (o[i] == "ro") ok = 1 } END { exit !ok }' \
+        /proc/self/mountinfo || die "${root}/proc/sys is not mounted read-only"
+    awk -v mp="${root}/dev" '$5 == mp { split($6, o, ","); for (i in o) if (o[i] == "nodev") ok = 1 } END { exit !ok }' \
+        /proc/self/mountinfo || die "${root}/dev is not mounted nodev"
 }
 
 # chroot_bind ROOT HOSTDIR INNERDIR [ro] — bind a build directory into a
@@ -264,8 +300,11 @@ in_chroot() {
     done
     [[ ${found} -eq 1 ]] || die "in_chroot: '${root}' was not prepared with chroot_mount"
     [[ -x "${root}/usr/sbin/policy-rc.d" ]] || die "in_chroot: policy-rc.d missing in '${root}'"
+    # Without CAP_MKNOD nothing in the chroot can create its own device nodes
+    # (e.g. a block device for a host disk); no module loading or raw I/O either.
     # A clean environment: no host proxy settings, locale or PATH leak into the image.
-    chroot "${root}" /usr/bin/env -i \
+    setpriv --bounding-set -mknod,-sys_module,-sys_rawio --inh-caps -mknod,-sys_module,-sys_rawio \
+        chroot "${root}" /usr/bin/env -i \
         HOME=/root TERM="${TERM:-dumb}" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
         PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
         DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \

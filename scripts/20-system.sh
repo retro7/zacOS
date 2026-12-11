@@ -12,12 +12,13 @@ zacos_init "$@"
 
 NAME=system
 LISTS=(base hardware live desktop apps installer)
+EXCLUDE_LIST="${ZACOS_REPO}/config/packages/exclude.list"
 LIST_FILES=()
 for l in "${LISTS[@]}"; do LIST_FILES+=("${ZACOS_REPO}/config/packages/${l}.list"); done
 
 KEY="$(hash_inputs "v1" "$(cat "${STAGES_DIR}/base.stamp")" "${PROFILE}" "${BROWSER}" \
     "${ZACOS_LOCALES}" "${ZACOS_DEFAULT_LANG}" "${ZACOS_TIMEZONE}" "${ZACOS_XKB_LAYOUTS}" \
-    "${ZACOS_REPO}/scripts/20-system.sh" "${ZACOS_REPO}/scripts/lib.sh" "${LIST_FILES[@]}")"
+    "${ZACOS_REPO}/scripts/20-system.sh" "${ZACOS_REPO}/scripts/lib.sh" "${LIST_FILES[@]}" "${EXCLUDE_LIST}")"
 
 if stage_valid "${NAME}" "${KEY}"; then
     log "stage ${NAME}: up to date (PROFILE=${PROFILE} BROWSER=${BROWSER})"
@@ -71,8 +72,18 @@ while IFS= read -r p; do
         PKGS+=("${p}")
     fi
 done < <(read_package_list "${LIST_FILES[@]}")
-log "installing ${#PKGS[@]} packages: ${PKGS[*]}"
-chroot_apt "${TMP}" --no-install-recommends install "${PKGS[@]}"
+mapfile -t EXCLUDES < <(read_package_list "${EXCLUDE_LIST}")
+for x in "${EXCLUDES[@]}"; do
+    in_chroot "${TMP}" apt-cache show --no-all-versions "${x}" >/dev/null 2>&1 \
+        || die "exclude.list: package '${x}' does not exist in ${ZACOS_SUITE}"
+    for p in "${PKGS[@]}"; do
+        [[ "${p}" != "${x}" ]] || die "'${x}' is both in a package list and in exclude.list"
+    done
+done
+log "installing ${#PKGS[@]} packages with Recommends: ${PKGS[*]}"
+log "excluded: ${EXCLUDES[*]:-(none)}"
+# "pkg-" tells apt not to install pkg (build-time only; nothing is pinned).
+chroot_apt "${TMP}" --install-recommends install "${PKGS[@]}" "${EXCLUDES[@]/%/-}"
 
 # Locales, time zone (the packages honour the debconf answers above; make sure).
 : > "${TMP}/etc/locale.gen"
@@ -85,7 +96,7 @@ in_chroot "${TMP}" dpkg-reconfigure -f noninteractive tzdata
 
 # snapd must never be present (it is pinned to -1 by config/apt as well).
 # shellcheck disable=SC2016  # dpkg-query format string
-if in_chroot "${TMP}" dpkg-query -W -f='${db:Status-Status}' snapd 2>/dev/null | grep -q installed; then
+if in_chroot "${TMP}" dpkg-query -W -f='${db:Status-Status}' snapd 2>/dev/null | grep -qx installed; then
     die "snapd got installed; check the package lists"
 fi
 
