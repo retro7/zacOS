@@ -1,0 +1,10 @@
+# zacOS (zacos-desktop): Dolphin defaults.
+[General]
+# start in the home folder with one window, not the tabs of the last session
+RememberOpenedTabs=false
+# location bar shows clickable path segments
+EditableUrl=false
+# rename files in place (F2), not in a dialog
+RenameInline=true
+ShowStatusBar=true
+ShowZoomSlider=false

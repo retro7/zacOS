@@ -7,6 +7,8 @@
 # Session: Plasma on Wayland only. XWayland runs legacy X11 apps; no Xorg
 # server is installed (kwin-wayland depends on xwayland, nothing on Xorg).
 plasma-desktop plasma-workspace plasma-session-wayland kwin-wayland xwayland
+# Extra stock widgets; needed for the full-screen launcher (org.kde.plasma.kickerdash)
+plasma-widgets-addons
 qt6-wayland layer-shell-qt plasma-integration
 # Login: SDDM with its Wayland greeter (KWin), stock Breeze theme until M3.
 sddm sddm-theme-breeze kde-config-sddm

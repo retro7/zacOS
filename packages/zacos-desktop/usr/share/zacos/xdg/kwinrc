@@ -1,0 +1,22 @@
+# zacOS KWin defaults (zacos-desktop). Window-button placement is part of the
+# global theme (org.zacos.desktop/contents/layoutdefaults).
+[Plugins]
+# blur behind translucent panels, menus and the launcher (Plasma default, stated explicitly)
+blurEnabled=true
+# minimise into the dock with the "magic lamp" effect instead of "squash"
+magiclampEnabled=true
+squashEnabled=false
+# windows open/close with a scale animation (Plasma default, stated explicitly)
+scaleEnabled=true
+# Overview (Meta+W, touchpad gesture) on
+overviewEnabled=true
+
+[Effect-overview]
+# No hot corner: the top-left corner holds the menu of the top bar.
+# 9 = no screen edge (KWin's ElectricNone).
+BorderActivate=9
+
+[TabBoxAlternative]
+# Meta+Tab (the "alternative" switcher, see kglobalshortcutsrc in /etc/skel)
+# switches between applications: one entry per application.
+ApplicationsMode=1

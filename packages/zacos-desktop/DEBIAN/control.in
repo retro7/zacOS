@@ -1,0 +1,23 @@
+Package: zacos-desktop
+Version: @ZACOS_PKG_VERSION@
+Architecture: all
+Maintainer: @ZACOS_MAINTAINER@
+Section: kde
+Priority: optional
+Depends: plasma-desktop, plasma-workspace, plasma-session-wayland, kwin-wayland,
+ plasma-widgets-addons, sddm, fontconfig, fonts-inter-variable, fonts-jetbrains-mono,
+ fonts-noto-core, kde-cli-tools
+Recommends: fonts-noto-color-emoji, fonts-noto-cjk, konsole, dolphin, plasma-discover,
+ systemsettings, baloo6
+Description: zacOS desktop defaults
+ System-wide defaults of the zacOS Plasma desktop for every new user:
+ the global theme org.zacos.desktop (light) and org.zacos.desktop.dark
+ with the zacOS layout (top bar with global menu, centred floating dock),
+ KWin effects and window buttons, keyboard shortcuts, fonts with Thai
+ fallback, us+th keyboard layouts, file indexing limited to file names,
+ Dolphin and Konsole defaults and the SDDM Wayland greeter.
+ .
+ KDE configuration defaults live in /usr/share/zacos/xdg, which
+ /etc/xdg/plasma-workspace/env/zacos-config-dirs.sh appends to
+ XDG_CONFIG_DIRS, so no file owned by another package is replaced and
+ /etc/xdg keeps precedence for local administrator changes.

@@ -1,0 +1,18 @@
+# zacOS system-wide KDE defaults (zacos-desktop). Appearance (colours,
+# widget style, icons, Plasma style, window decoration) comes from the global
+# theme org.zacos.desktop; this file selects it and sets the fonts.
+[KDE]
+LookAndFeelPackage=org.zacos.desktop
+DefaultLightLookAndFeel=org.zacos.desktop
+DefaultDarkLookAndFeel=org.zacos.desktop.dark
+SingleClick=false
+
+[General]
+font=Inter Variable,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Inter Variable,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Inter Variable,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Inter Variable,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Inter Variable,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1

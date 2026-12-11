@@ -1,0 +1,11 @@
+# zacOS (zacos-desktop): English (US) and Thai keyboard layouts.
+# Alt+Shift switches between them (same toggle as the text console, set via
+# keyboard-configuration); Meta+Alt+K also works (Plasma's default shortcut).
+[Layout]
+Use=true
+LayoutList=us,th
+VariantList=,
+DisplayNames=,
+ResetOldOptions=true
+Options=grp:alt_shift_toggle
+SwitchMode=Global

@@ -1,0 +1,7 @@
+# @ZACOS_NAME@ (zacos-desktop): "About this System" (kinfocenter).
+# The values match /usr/lib/os-release (zacos-core); stated here so the page
+# does not depend on os-release parsing. zacos-logo is the zacOS logo icon name.
+[General]
+Name=@ZACOS_NAME@
+LogoPath=zacos-logo
+Website=@ZACOS_HOME_URL@

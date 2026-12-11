@@ -1,0 +1,4 @@
+# zacOS (zacos-desktop): file search indexes file names only, not contents
+# (much less I/O and CPU after login, especially on first boot).
+[General]
+only basic indexing=true

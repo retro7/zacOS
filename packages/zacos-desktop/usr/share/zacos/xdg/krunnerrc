@@ -1,0 +1,4 @@
+# zacOS (zacos-desktop): KRunner opens as a floating bar centred on the
+# screen (Meta+Space) instead of sliding down from the top edge.
+[General]
+FreeFloating=true
