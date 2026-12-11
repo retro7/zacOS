@@ -27,7 +27,6 @@
 |---|---|---|
 | `net.ipv4.tcp_congestion_control` | `bbr` | throughput สูงและ latency ต่ำกว่า cubic บนเน็ตบ้าน/Wi-Fi ที่มี packet loss; โหลด `tcp_bbr` ผ่าน `modules-load.d` ก่อน sysctl ทำงาน |
 | `net.core.default_qdisc` | `fq` | BBR ออกแบบมาคู่กับ pacing ของ `fq` (`sch_fq`); แทน `fq_codel` ของ Ubuntu — เลือก fq แทน cake เพราะ cake เหมาะกับคอขวดที่ router มากกว่า host |
-| `net.ipv4.tcp_fastopen` | `3` | เปิด TCP Fast Open ทั้งขาออกและขาเข้า ลด 1 RTT ตอนต่อซ้ำกับ server ที่รองรับ |
 
 ## ดิสก์
 
@@ -44,7 +43,7 @@
 
 | ค่า | ตั้งเป็น | เหตุผล |
 |---|---|---|
-| kernel cmdline | `quiet splash preempt=full` | `preempt=full` ให้ kernel ถูกแย่ง CPU ได้แทบทุกจุด ลด latency ของ input/เสียง/แอนิเมชันบน desktop (kernel generic ของ Ubuntu มี `PREEMPT_DYNAMIC` จึงเลือกตอนบูตได้); ตั้งผ่าน `/etc/default/grub.d/zacos.cfg` และในเมนู GRUB ของ ISO; **ไม่แตะ mitigations** ของ CPU |
+| kernel cmdline | `quiet splash preempt=full` | ค่าเริ่มต้นของ kernel generic ใน Ubuntu 26.04 คือ `lazy` (`PREEMPT_DYNAMIC`, `HZ=1000`) จึงเป็นการเปลี่ยนจริง; `preempt=full` ให้ kernel ถูกแย่ง CPU ได้แทบทุกจุด ลด latency ของ input/เสียง/แอนิเมชันบน desktop (kernel generic ของ Ubuntu มี `PREEMPT_DYNAMIC` จึงเลือกตอนบูตได้); ตั้งผ่าน `/etc/default/grub.d/zacos.cfg` และในเมนู GRUB ของ ISO; **ไม่แตะ mitigations** ของ CPU |
 | `NetworkManager-wait-online` | mask | desktop ไม่มีอะไรต้องรอเน็ตก่อนบูตเสร็จ ประหยัดเวลาบูตได้หลายวินาทีเมื่อไม่มีสายแลน |
 | journald `SystemMaxUse` | `200M` | จำกัด journal บนดิสก์ ไม่ให้โตเป็น GB และอ่าน/rotate ช้า |
 | journald `RuntimeMaxUse` | `50M` | จำกัด journal ใน RAM (`/run`) สำคัญกับ live session ที่ไม่มีดิสก์ |

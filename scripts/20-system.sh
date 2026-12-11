@@ -8,6 +8,7 @@ set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 zacos_init "$@"
+[[ -f "${STAGES_DIR}/base.stamp" ]] || die "base stage missing; run scripts/10-base.sh first"
 
 NAME=system
 LISTS=(base hardware live desktop apps installer)
