@@ -1,0 +1,4 @@
+# Build-host tools installed into the separate "tools" chroot (never shipped):
+# ISO mastering runs inside it so the boot loader images match the target release.
+grub-common grub-pc-bin grub-efi-amd64-bin
+xorriso mtools dosfstools squashfs-tools

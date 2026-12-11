@@ -1,0 +1,13 @@
+Package: zacos-core
+Version: @ZACOS_PKG_VERSION@
+Architecture: all
+Maintainer: @ZACOS_MAINTAINER@
+Section: misc
+Priority: optional
+Depends: base-files
+Recommends: fastfetch
+Description: zacOS system identity
+ Branding of the base system: os-release, lsb-release, issue,
+ the default host name and the zacOS logo for fastfetch.
+ Ubuntu's versions of the identity files are kept via dpkg-divert
+ and restored when this package is removed.

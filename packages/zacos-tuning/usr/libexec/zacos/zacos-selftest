@@ -1,0 +1,76 @@
+#!/bin/bash
+# zacOS boot self-test. Started by zacos-selftest.service when the kernel
+# command line contains "zacos.selftest". Waits until boot has finished, then
+# prints a report to the console (serial in tests): human-readable sections
+# plus "ZACOS_*" lines that tests/boot-qemu.sh parses. The last line is
+# always ZACOS_SELFTEST_DONE.
+set -u
+
+tag() { local t="$1"; sed "s/^/${t} /"; }
+
+timeout 1200 systemctl is-system-running --wait >/dev/null 2>&1
+state="$(systemctl is-system-running 2>/dev/null)"
+
+echo "ZACOS_SELFTEST_BEGIN"
+
+echo "== os-release"
+tag ZACOS_OSREL < /etc/os-release
+
+echo "== systemd-analyze"
+systemd-analyze 2>&1 | tag ZACOS_ANALYZE
+systemd-analyze blame --no-pager 2>&1 | head -n 15 | tag ZACOS_BLAME
+
+echo "== free -m"
+free -m | tag ZACOS_FREE
+
+echo "== swap"
+tail -n +2 /proc/swaps | while read -r name type size _used prio; do
+    echo "ZACOS_SWAP name=${name} type=${type} size_kb=${size} prio=${prio}"
+done
+for d in /sys/block/zram*; do
+    [ -e "$d/comp_algorithm" ] || continue
+    algo="$(grep -o '\[[^]]*\]' "$d/comp_algorithm" | tr -d '[]')"
+    echo "ZACOS_ZRAM dev=$(basename "$d") algo=${algo} disksize=$(cat "$d/disksize")"
+done
+
+echo "== sysctl"
+for f in /usr/lib/sysctl.d/90-zacos-*.conf; do
+    grep -Ev '^[[:space:]]*(#|;|$)' "$f" | while IFS='=' read -r key value; do
+        key="$(echo "$key" | xargs)"; value="$(echo "$value" | xargs)"
+        actual="$(sysctl -n "$key" 2>/dev/null | xargs)"
+        echo "ZACOS_SYSCTL ${key}|${value}|${actual}"
+    done
+done
+
+echo "== kernel"
+echo "ZACOS_CMDLINE $(cat /proc/cmdline)"
+echo "ZACOS_KERNEL $(uname -r)"
+journalctl -k -b --no-pager 2>/dev/null | grep -m1 -o 'Dynamic Preempt: .*' | tag ZACOS_PREEMPT
+
+echo "== disks"
+lsblk -dnr -o NAME,TYPE,ROTA,SCHED,SERIAL 2>/dev/null | while read -r name type rota sched serial; do
+    echo "ZACOS_DISK name=${name} type=${type} rota=${rota} sched=${sched} serial=${serial:-}"
+done
+
+echo "== packages"
+if dpkg-query -W -f='${db:Status-Status}' snapd 2>/dev/null | grep -q installed \
+   || command -v snap >/dev/null 2>&1 || [ -e /usr/lib/snapd ]; then
+    echo "ZACOS_SNAPD present"
+else
+    echo "ZACOS_SNAPD absent"
+fi
+dpkg-query -W -f='${Package} ${Version}\n' 'zacos-*' 2>/dev/null | tag ZACOS_PKG
+
+echo "== units"
+for u in NetworkManager-wait-online.service fstrim.timer systemd-oomd.service \
+         power-profiles-daemon.service systemd-zram-setup@zram0.service; do
+    echo "ZACOS_UNIT ${u} enabled=$(systemctl is-enabled "$u" 2>/dev/null) active=$(systemctl is-active "$u" 2>/dev/null)"
+done
+failed="$(systemctl list-units --failed --no-legend --plain 2>/dev/null | awk '{print $1}')"
+echo "ZACOS_FAILED_COUNT $(printf '%s' "$failed" | grep -c .)"
+for u in $failed; do
+    echo "ZACOS_FAILED ${u}"
+    systemctl status --no-pager -n 20 "$u" 2>&1 | tag ZACOS_FAILED_LOG
+done
+echo "ZACOS_STATE ${state}"
+echo "ZACOS_SELFTEST_DONE"

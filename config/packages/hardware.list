@@ -1,0 +1,8 @@
+# Kernel, firmware and hardware tools.
+# PROFILE=full: the generic kernel meta package (pulls linux-firmware + CPU microcode).
+[full] linux-image-generic linux-firmware intel-microcode amd64-microcode
+# PROFILE=dev: the same kernel without firmware/microcode (useless in QEMU, ~1 GB).
+# "%kernel" is expanded by scripts/20-system.sh to the linux-image-*/linux-modules-*
+# packages that linux-image-generic currently depends on.
+[dev] %kernel
+pciutils usbutils

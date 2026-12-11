@@ -1,0 +1,2 @@
+# Our initramfs compression setting must reach the initramfs.
+activate-noawait update-initramfs

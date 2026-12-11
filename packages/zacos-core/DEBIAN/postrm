@@ -1,0 +1,29 @@
+#!/bin/sh
+# zacos-core postrm: give Ubuntu's identity files back.
+set -e
+
+undivert() {
+    # $1 = path, $2 = "link" if we replaced it by a symlink to $1.zacos.
+    # Only touch files we actually diverted.
+    if [ "$(dpkg-divert --listpackage "$1")" = zacos-core ]; then
+        if [ "$2" = link ]; then
+            if [ "$(readlink "$1" 2>/dev/null)" = "$(basename "$1").zacos" ]; then
+                rm -f "$1"
+            fi
+        else
+            rm -f "$1"
+        fi
+        dpkg-divert --package zacos-core --remove --rename \
+            --divert "$1.ubuntu" "$1" >/dev/null
+    fi
+}
+
+case "$1" in
+    remove|abort-install|disappear)
+        undivert /usr/lib/os-release file
+        undivert /etc/lsb-release link
+        undivert /etc/issue link
+        undivert /etc/issue.net link
+        ;;
+esac
+exit 0

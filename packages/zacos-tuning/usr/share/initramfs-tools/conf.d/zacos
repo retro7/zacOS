@@ -1,0 +1,2 @@
+# zacOS: zstd-compressed initramfs (fast to decompress at boot).
+COMPRESS=zstd

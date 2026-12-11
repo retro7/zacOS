@@ -1,0 +1,17 @@
+[Unit]
+Description=zacOS boot self-test
+Documentation=file:///usr/libexec/zacos/zacos-selftest
+# Inert unless the kernel command line asks for it (used by tests/boot-qemu.sh).
+ConditionKernelCommandLine=zacos.selftest
+After=multi-user.target
+
+[Service]
+# Type=simple: the start job finishes immediately, so the script itself can
+# wait for the boot job queue to drain (is-system-running --wait).
+Type=simple
+ExecStart=/usr/libexec/zacos/zacos-selftest
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

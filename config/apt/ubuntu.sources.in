@@ -1,0 +1,12 @@
+# zacOS: Ubuntu archive sources (deb822 format)
+Types: deb
+URIs: @ZACOS_IMAGE_MIRROR@
+Suites: @ZACOS_SUITE@ @ZACOS_SUITE@-updates @ZACOS_SUITE@-backports
+Components: @ZACOS_COMPONENTS@
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: @ZACOS_IMAGE_SECURITY_MIRROR@
+Suites: @ZACOS_SUITE@-security
+Components: @ZACOS_COMPONENTS@
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

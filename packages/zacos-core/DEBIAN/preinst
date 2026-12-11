@@ -1,0 +1,21 @@
+#!/bin/sh
+# zacos-core preinst: move Ubuntu's identity files aside (dpkg-divert) before
+# ours are unpacked. /usr/lib/os-release is replaced by our file directly;
+# the /etc conffiles are replaced by symlinks to our *.zacos conffiles (see
+# postinst), so dpkg's conffile handling of base-files stays consistent.
+set -e
+
+divert() {
+    dpkg-divert --package zacos-core --add --rename \
+        --divert "$1.ubuntu" "$1" >/dev/null
+}
+
+case "$1" in
+    install|upgrade)
+        divert /usr/lib/os-release
+        divert /etc/lsb-release
+        divert /etc/issue
+        divert /etc/issue.net
+        ;;
+esac
+exit 0

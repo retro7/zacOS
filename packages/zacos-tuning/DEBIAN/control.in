@@ -1,0 +1,16 @@
+Package: zacos-tuning
+Version: @ZACOS_PKG_VERSION@
+Architecture: all
+Maintainer: @ZACOS_MAINTAINER@
+Section: admin
+Priority: optional
+Depends: systemd, systemd-zram-generator, systemd-oomd, udev, procps, kmod,
+ power-profiles-daemon
+Recommends: thermald, initramfs-tools
+Description: zacOS performance and responsiveness tuning
+ System defaults that make a desktop feel responsive: compressed RAM
+ swap (zram, zstd) with matching VM sysctls, BBR congestion control,
+ disk I/O schedulers per device type, boot-time trimming, bounded
+ journal size, zstd-compressed initramfs and the opt-in boot self-test
+ (zacos-selftest.service, enabled by the zacos.selftest kernel argument).
+ Every value is documented in docs/TUNING.md of the zacOS sources.

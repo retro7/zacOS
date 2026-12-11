@@ -1,0 +1,2 @@
+# Default applications — milestone M2. The browser is chosen with BROWSER=:
+# entries tagged [browser=firefox] / [browser=falkon] are only installed for that choice.

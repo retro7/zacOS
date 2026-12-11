@@ -1,0 +1,47 @@
+# GRUB menu of the @ZACOS_NAME@ live ISO. Read by both the BIOS image
+# (boot/grub/i386-pc/eltorito.img) and Ubuntu's signed UEFI GRUB, whose
+# built-in config finds this ISO via /.disk/info and sources this file.
+# Keep it to commands that the signed (monolithic) GRUB has built in.
+
+set default=try
+set timeout=5
+set timeout_style=menu
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-gray
+
+# Automated self-test (tests/boot-qemu.sh). The test VM identifies itself
+# through its SMBIOS product name; real hardware never matches, so normal
+# users only ever see the entries below. The test entry boots like "Try",
+# without quiet/splash (full boot log as evidence), plus the serial console
+# and the zacos.selftest flag.
+smbios --type 1 --get-string 5 --set zacos_smbios_product
+if [ "${zacos_smbios_product}" = "zacos-selftest" ]; then
+    serial --unit=0 --speed=115200
+    terminal_input --append serial
+    terminal_output --append serial
+    set default=selftest
+    set timeout=4
+    menuentry "@ZACOS_NAME@ self-test (serial console)" --id selftest {
+        linux /casper/vmlinuz boot=casper preempt=full console=tty0 console=ttyS0,115200n8 zacos.selftest ---
+        initrd /casper/initrd
+    }
+fi
+
+menuentry "Try @ZACOS_NAME@" --id try {
+    linux /casper/vmlinuz boot=casper quiet splash preempt=full ---
+    initrd /casper/initrd
+}
+menuentry "Install @ZACOS_NAME@" --id install {
+    # The installer (Calamares) arrives in M4; zacos.install will start it.
+    linux /casper/vmlinuz boot=casper quiet splash preempt=full zacos.install ---
+    initrd /casper/initrd
+}
+menuentry "Try @ZACOS_NAME@ (safe graphics)" --id safe-graphics {
+    linux /casper/vmlinuz boot=casper nomodeset preempt=full ---
+    initrd /casper/initrd
+}
+if [ "${grub_platform}" = "efi" ]; then
+    menuentry "UEFI firmware settings" --id uefi-firmware {
+        fwsetup
+    }
+fi

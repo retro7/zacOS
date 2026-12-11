@@ -1,0 +1,6 @@
+# zacOS ships without snapd (PLAN.md section 1). Packages can still be
+# installed from apt or Flatpak; this pin makes apt refuse snapd outright,
+# including via transitional debs that only wrap a snap.
+Package: snapd
+Pin: release *
+Pin-Priority: -1

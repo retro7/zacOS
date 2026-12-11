@@ -1,0 +1,16 @@
+#!/bin/sh
+# zacos-tuning postinst: service defaults that cannot be expressed as plain files.
+set -e
+
+if [ "$1" = configure ]; then
+    # Boot does not wait for the network (nothing on a desktop needs it to).
+    systemctl mask NetworkManager-wait-online.service
+    # Periodic TRIM, userspace OOM killer, self-test unit (inert without zacos.selftest).
+    systemctl enable fstrim.timer systemd-oomd.service zacos-selftest.service
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+        sysctl --system >/dev/null 2>&1 || true
+        udevadm control --reload-rules >/dev/null 2>&1 || true
+    fi
+fi
+exit 0
