@@ -1,0 +1,10 @@
+# zacOS: Firefox comes from Mozilla's APT repository only. Ubuntu's own
+# "firefox" packages are transitional wrappers around the snap, which zacOS
+# does not ship (snapd is pinned to -1 as well).
+Package: firefox*
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+
+Package: firefox*
+Pin: release o=Ubuntu
+Pin-Priority: -1

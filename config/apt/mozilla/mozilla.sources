@@ -1,0 +1,8 @@
+# zacOS: Firefox from Mozilla's APT repository (BROWSER=firefox), never the snap.
+# The signing key is fetched at build time and verified against the
+# fingerprint in build.conf (ZACOS_MOZILLA_KEY_FPR) by scripts/20-system.sh.
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: mozilla
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc

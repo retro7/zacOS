@@ -14,3 +14,31 @@ grub-efi-amd64 # see above
 grub-efi-ia32  # see above (32-bit UEFI firmware only)
 # PPTP VPN uses MS-CHAPv2/MPPE, which is cryptographically broken; obsolete.
 network-manager-pptp
+
+# --- linux-firmware splits (PROFILE=full) recommended by linux-firmware-minimal
+# Data-centre hardware that no desktop or laptop has:
+[full] linux-firmware-mellanox-spectrum  # Mellanox Spectrum Ethernet switch ASICs (~60 MB)
+[full] linux-firmware-marvell-prestera   # Marvell Prestera switch ASICs (~32 MB)
+[full] linux-firmware-netronome          # Netronome SmartNIC server adapters
+[full] linux-firmware-qlogic             # QLogic Fibre Channel / server HBAs
+
+# --- desktop (M2)
+plasma-discover-backend-snap  # zacOS has no snapd (PLAN.md section 1)
+ibus-data                     # IBus input-method data (~145 MB); Thai is typed with the XKB "th" layout, no IME needed
+kde-style-oxygen-qt6          # Oxygen widget style (~21 MB); zacOS uses its own theme on top of Breeze
+fonts-hack                    # monospace font; JetBrains Mono is the zacOS monospace font
+kgamma                        # X11-only gamma settings module; zacOS runs Wayland only
+yt-dlp                        # web video downloader recommended by Haruna; the archive copy goes stale quickly (sites change), users can install it
+kde-style-breeze-qt5          # Breeze style for Qt 5 apps; zacOS ships no Qt 5 apps and this alone pulls the whole Qt 5/KF5 stack
+kup-backup                    # backup tool recommended by plasma-disks; pulls bup and git
+kdenetwork-filesharing        # Samba share setup in Dolphin; pulls the Samba server tools (python3-samba); installable on demand
+khelpcenter                   # offline handbook viewer (+ kdoctools/docbook); Help menus fall back to the online handbook
+tesseract-ocr                 # OCR for Spectacle with an English-only model (~35 MB); optional feature
+plasma-vault                  # encrypted vaults; pulls cryfs and gocryptfs (~40 MB); installable on demand
+colord                        # colour-profile daemon recommended by CUPS; KWin does its own colour management on Wayland, and colord drags in the SANE scanner stack
+liblouisutdml-bin             # braille embosser filters for CUPS (liblouis tables ~15 MB)
+samba-common-bin              # Samba admin tools + python3-samba (~20 MB); SMB browsing/printing (smbclient, libsmbclient) works without them
+libc6-dbg                     # glibc debug symbols recommended by gdb (which Plasma's crash handler needs); only useful when debugging
+liblouis-bin                  # braille translation tools recommended by cups-filters
+okular-doc                    # offline handbook; without khelpcenter the Help menu opens the online handbook
+gwenview-doc                  # offline handbook; as above

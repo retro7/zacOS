@@ -1,1 +1,60 @@
-# Plasma desktop, SDDM, PipeWire, ... — milestone M2.
+# Plasma 6 Wayland desktop — milestone M2.
+# The smallest set that is complete for daily use: Plasma's own components
+# are listed one by one (no kubuntu-desktop / kde-standard meta packages,
+# which pull an application suite). Recommends are installed (PLAN.md 4.11);
+# what we do not want is in exclude.list with a reason.
+
+# Session: Plasma on Wayland only. XWayland runs legacy X11 apps; no Xorg
+# server is installed (kwin-wayland depends on xwayland, nothing on Xorg).
+plasma-desktop plasma-workspace plasma-session-wayland kwin-wayland xwayland
+qt6-wayland layer-shell-qt plasma-integration
+# Login: SDDM with its Wayland greeter (KWin), stock Breeze theme until M3.
+sddm sddm-theme-breeze kde-config-sddm
+# Settings and system services the panel/tray talk to
+systemsettings kinfocenter kscreen kde-config-screenlocker kmenuedit
+kde-config-gtk-style breeze-gtk-theme kde-cli-tools
+udisks2 upower accountsservice switcheroo-control iio-sensor-proxy
+# Global menu for GTK 3 applications (Qt/KDE apps export menus natively)
+appmenu-gtk3-module
+# File indexing (limited to file names by zacos-desktop) and thumbnails
+baloo6 kio-extras ffmpegthumbs kdegraphics-thumbnailers
+
+# Audio: PipeWire with WirePlumber, PulseAudio compatibility, Bluetooth audio
+pipewire pipewire-audio pipewire-pulse wireplumber libspa-0.2-bluetooth plasma-pa
+# Bluetooth
+bluez bluedevil
+# Network applet
+plasma-nm
+# Power management (power-profiles-daemon comes from base.list)
+powerdevil
+# Printing: CUPS with driverless IPP Everywhere / IPP-over-USB, which covers
+# nearly all current printers; model-specific driver packages can be added
+# by the user.
+cups cups-filters ipp-usb print-manager
+# Portals (sandboxed apps, screen sharing, file dialogs) and polkit agent
+xdg-desktop-portal-kde xdg-desktop-portal-gtk polkit-kde-agent-1
+# Wallet: KWallet, unlocked with the login password via PAM
+kwallet6 libpam-kwallet5 kwalletmanager
+
+# Software: Flatpak + Discover (Flatpak and firmware backends; no snap).
+# The Flathub remote is not preconfigured yet: its .flatpakrepo (and signing
+# key) cannot be fetched from a verifiable source in the development sandbox.
+# TODO(M5): add Flathub system-wide from CI, key checked by fingerprint.
+# Until then Discover's settings page offers to add Flathub with one click.
+flatpak plasma-discover plasma-discover-backend-flatpak plasma-discover-backend-fwupd
+plasma-discover-notifier kde-config-flatpak
+# Firmware updates (LVFS)
+fwupd
+
+# Graphics: Mesa OpenGL/EGL (incl. llvmpipe for VMs) and Vulkan drivers,
+# VA-API video decoding; proprietary driver detection for NVIDIA etc.
+libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers mesa-va-drivers
+ubuntu-drivers-common
+
+# Crash reports stay local (coredumpctl); the boot self-test checks for them
+systemd-coredump
+
+# Fonts: Inter (UI), JetBrains Mono (terminal/monospace), Noto Sans Thai
+# (fonts-noto-core), colour emoji and CJK coverage. fontconfig rules in
+# zacos-desktop make Thai fall back to Noto Sans Thai everywhere.
+fonts-inter-variable fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji fonts-noto-cjk

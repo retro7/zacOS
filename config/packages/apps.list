@@ -1,2 +1,15 @@
 # Default applications — milestone M2. The browser is chosen with BROWSER=:
 # entries tagged [browser=firefox] / [browser=falkon] are only installed for that choice.
+
+# Files, terminal, text editor (Kate: KWrite itself depends on Kate in 25.12)
+dolphin konsole kate
+# Images, documents, archives, screenshots, calculator, system monitor
+gwenview okular ark kde-spectacle kcalc plasma-systemmonitor
+# Media player (audio and video, mpv-based)
+haruna
+
+# Browser. Firefox comes from Mozilla's APT repository (never the snap):
+# scripts/20-system.sh adds that repository, verifies its signing key by
+# fingerprint and pins firefox to it.
+[browser=firefox] firefox
+[browser=falkon] falkon

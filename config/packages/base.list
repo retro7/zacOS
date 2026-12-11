@@ -18,6 +18,8 @@ iproute2 iputils-ping
 apt-utils
 # security baseline: mandatory access control, automatic security updates
 apparmor unattended-upgrades
+# lets unattended-upgrades skip upgrades while running on battery
+powermgmt-base
 # networking
 network-manager
 # power and thermal management
