@@ -1,0 +1,20 @@
+# zacOS default global shortcuts (zacos-desktop). Copied into the home folder
+# of every new user. kglobalaccel only reads the per-user file, so defaults
+# that differ from Plasma's built-in ones have to start here.
+# Format of component entries: action=active shortcuts,default shortcuts,name
+# (several shortcuts separated by \t).
+
+[kwin]
+_k_friendly_name=KWin
+Window Close=Meta+Q\tAlt+F4,Alt+F4,Close Window
+Walk Through Windows=Alt+Tab,Meta+Tab\tAlt+Tab,Walk Through Windows
+Walk Through Windows (Reverse)=Alt+Shift+Tab,Meta+Shift+Tab\tAlt+Shift+Tab,Walk Through Windows (Reverse)
+Walk Through Windows Alternative=Meta+Tab,,Walk Through Windows Alternative
+Walk Through Windows Alternative (Reverse)=Meta+Shift+Tab,,Walk Through Windows Alternative (Reverse)
+
+[plasmashell]
+_k_friendly_name=plasmashell
+manage activities=none,Meta+Q,Show Activity Switcher
+
+[services][org.kde.krunner.desktop]
+_launch=Meta+Space\tAlt+Space\tAlt+F2\tSearch

@@ -1,0 +1,29 @@
+# zacOS global theme, light. startplasma writes these values to
+# ~/.config/kdedefaults at login (they act as the user's defaults).
+# Stock Breeze components until the zacOS styles land (milestone M2b).
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][General]
+ColorScheme=BreezeLight
+
+[kdeglobals][Icons]
+Theme=breeze
+
+[plasmarc][Theme]
+name=default
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+
+[kwinrc][WindowSwitcher]
+LayoutName=org.kde.breeze.desktop
+
+# Splash screen stays stock until M3 (without this key Plasma would look for
+# a splash in this package, which has none).
+[ksplashrc][KSplash]
+Theme=org.kde.breeze.desktop

@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "@ZACOS_NAME@ developers"
+            }
+        ],
+        "Category": "",
+        "Description": "@ZACOS_NAME@ desktop, light",
+        "Id": "org.zacos.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "@ZACOS_NAME@ Light",
+        "Website": "@ZACOS_HOME_URL@"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;",
+    "X-Plasma-APIVersion": "2"
+}
