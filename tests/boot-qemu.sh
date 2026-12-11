@@ -224,6 +224,32 @@ run_mode() {
     check "I/O scheduler HDD -> bfq" has_re '^ZACOS_DISK name=sd[a-z]+ type=disk rota=1 sched=bfq serial=ZACOS-HDD$'
     check "I/O scheduler SSD -> mq-deadline" has_re '^ZACOS_DISK name=sd[a-z]+ type=disk rota=0 sched=mq-deadline serial=ZACOS-SSD$'
     check "I/O scheduler NVMe -> none" has_re '^ZACOS_DISK name=nvme[0-9]+n[0-9]+ type=disk rota=0 sched=none serial=ZACOS-NVME$'
+    # Security baseline.
+    check "AppArmor enabled with profiles in enforce mode" has_re '^ZACOS_APPARMOR enabled=Y profiles=[1-9][0-9]* enforce=[1-9][0-9]*$'
+    check "apparmor.service active" has_re '^ZACOS_UNIT apparmor.service enabled=enabled active=active$'
+    local pk
+    for pk in libpam-systemd libnss-systemd polkitd wpasupplicant apparmor unattended-upgrades linux-sysctl-defaults; do
+        check "package installed: ${pk}" has "ZACOS_PKGSTATE ${pk} installed"
+    done
+    check "linux-sysctl-defaults file /usr/lib/sysctl.d/50-default.conf present" \
+        has 'ZACOS_FILE /usr/lib/sysctl.d/50-default.conf present'
+    check "automatic upgrades on (APT::Periodic::Unattended-Upgrade \"1\")" \
+        has 'ZACOS_APTCONF APT::Periodic::Unattended-Upgrade "1";'
+    check "unattended-upgrades allows Ubuntu's -security pocket" \
+        has_re '^ZACOS_UU Unattended-Upgrade::Allowed-Origins:: "Ubuntu:\$\{distro_codename\}-security";$'
+    check "apt-daily-upgrade.timer enabled" has_re '^ZACOS_UNIT apt-daily-upgrade.timer enabled=enabled '
+    check "unattended-upgrades.service enabled" has_re '^ZACOS_UNIT unattended-upgrades.service enabled=enabled '
+    # Distribution sysctl defaults (linux-sysctl-defaults, procps, systemd):
+    # every key we do not set must have its distribution value live, and we
+    # may only override the keys listed here (neither is a security setting).
+    local allowed_override='^(net\.core\.default_qdisc|vm\.max_map_count)$'
+    local nbase bad_base bad_over
+    nbase="$(grep -c '^ZACOS_BASESYSCTL ' "${R}" || true)"
+    bad_base="$(sed -n 's/^ZACOS_BASESYSCTL //p' "${R}" | awk -F'|' '$4 == "zacos=no" && $2 != $3 {print $1 " expected=" $2 " actual=" $3}')"
+    bad_over="$(sed -n 's/^ZACOS_BASESYSCTL //p' "${R}" | awk -F'|' '$4 == "zacos=yes" {print $1}' | grep -Ev "${allowed_override}" || true)"
+    check "distribution sysctl defaults reported (${nbase} keys)" test "${nbase}" -ge 10
+    check "distribution sysctl defaults intact${bad_base:+ (differ: ${bad_base//$'\n'/; })}" test -z "${bad_base}"
+    check "zacOS overrides only ${allowed_override}${bad_over:+ (also: ${bad_over//$'\n'/ })}" test -z "${bad_over}"
     # Every sysctl in the repository's zacos-tuning must be live with the same value.
     local f key value nsys=0
     for f in "${SYSCTL_SRC[@]}"; do

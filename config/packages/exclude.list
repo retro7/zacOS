@@ -4,3 +4,13 @@
 # line with a reason; the same [dev]/[full]/[browser=...] tags as the other lists.
 # scripts/40-rootfs.sh fails if a Recommends of an installed package is
 # unsatisfied and none of its alternatives is listed here.
+
+# Boot loader packages: the kernel recommends "grub-pc | grub-efi-amd64 | ...".
+# The live ISO boots from boot files prepared by the build (tools stage); which
+# GRUB packages an installed system gets is decided with the installer (M4).
+# grub-pc would also run its debconf/install-device logic in the build chroot.
+grub-pc        # see above
+grub-efi-amd64 # see above
+grub-efi-ia32  # see above (32-bit UEFI firmware only)
+# PPTP VPN uses MS-CHAPv2/MPPE, which is cryptographically broken; obsolete.
+network-manager-pptp

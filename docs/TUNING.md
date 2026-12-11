@@ -57,6 +57,17 @@
 | `power-profiles-daemon` | ติดตั้งและเปิด | สลับ performance/balanced/power-saver ได้จาก Plasma และใช้ `amd-pstate`/`intel_pstate` EPP ได้ถูกต้อง |
 | `thermald` | ติดตั้ง | คุม thermal ของ CPU Intel ก่อนถึงจุด throttle แบบกระชาก; unit มี `ConditionVirtualization=no` จึงไม่ทำงานใน VM (ไม่นับเป็น unit ล้ม) |
 
+## ความปลอดภัยพื้นฐาน
+
+| ส่วน | ตั้งเป็น | เหตุผล |
+|---|---|---|
+| Recommends | ติดตั้งตามค่าเริ่มต้นของ Ubuntu | ได้ชุด dependency ที่ Ubuntu ทดสอบแล้ว (เช่น `libpam-systemd`, `polkitd`, `wpasupplicant`, `linux-sysctl-defaults`); ตัวที่ไม่เอาอยู่ใน `config/packages/exclude.list` พร้อมเหตุผล และ build ล้มถ้ามี Recommends ขาดโดยไม่ได้ระบุ |
+| `apparmor` | ติดตั้งและเปิด (profile โหมด enforce) | จำกัดสิทธิ์โปรแกรมที่มี profile แม้ถูกเจาะ — ค่าเดิมของ Ubuntu |
+| `unattended-upgrades` | เปิด (`APT::Periodic::Unattended-Upgrade "1"`) | ติดตั้ง security update อัตโนมัติ |
+| `51zacos-unattended-upgrades` (zacos-core) | ระบุ origin `Ubuntu:${distro_codename}-security` ฯลฯ | config เดิมใช้ `${distro_id}` ซึ่งตอนนี้เป็น `zacOS` จึงไม่ตรงกับ repo ใดเลยและจะไม่อัปเดตอะไรเงียบ ๆ; build ตรวจด้วย `unattended-upgrade --dry-run` และเทียบ origin จริงของแพ็กเกจใน pocket `-security` |
+| sysctl ของ distribution | ไม่ลดทอน | ค่าจาก `linux-sysctl-defaults` (`50-default.conf`), `procps` (`55-*.conf`) และ systemd ต้องมีผลครบ; `90-zacos-*` ทับได้เฉพาะ `net.core.default_qdisc` และ `vm.max_map_count` (ไม่ใช่ค่าด้านความปลอดภัย) — selftest ตรวจทุก key |
+| snapd | pin `-1` ใน image | ตามข้อตกลงของโปรเจกต์ (ข้อ 1 ของแผน) |
+
 ## ตรวจสอบ
 
 - `zacos-selftest.service` ทำงานเฉพาะเมื่อ kernel cmdline มี `zacos.selftest` — พิมพ์ค่า sysctl ทุกตัวใน

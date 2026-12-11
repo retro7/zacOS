@@ -5,7 +5,7 @@ Maintainer: @ZACOS_MAINTAINER@
 Section: misc
 Priority: optional
 Depends: base-files
-Recommends: fastfetch
+Recommends: fastfetch, unattended-upgrades
 Description: zacOS system identity
  Branding of the base system: os-release, lsb-release, issue,
  the default host name and the zacOS logo for fastfetch.

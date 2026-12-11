@@ -61,9 +61,58 @@ else
 fi
 dpkg-query -W -f='${Package} ${Version}\n' 'zacos-*' 2>/dev/null | tag ZACOS_PKG
 
+echo "== security"
+aa_enabled="$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null || echo N)"
+aa_profiles="$(grep -c . /sys/kernel/security/apparmor/profiles 2>/dev/null || echo 0)"
+aa_enforce="$(grep -c '(enforce)' /sys/kernel/security/apparmor/profiles 2>/dev/null || echo 0)"
+echo "ZACOS_APPARMOR enabled=${aa_enabled} profiles=${aa_profiles} enforce=${aa_enforce}"
+for p in libpam-systemd libnss-systemd polkitd wpasupplicant apparmor unattended-upgrades linux-sysctl-defaults; do
+    echo "ZACOS_PKGSTATE ${p} $(dpkg-query -W -f='${db:Status-Status}' "$p" 2>/dev/null || echo missing)"
+done
+f=/usr/lib/sysctl.d/50-default.conf   # from linux-sysctl-defaults
+if [ -f "$f" ]; then echo "ZACOS_FILE ${f} present"; else echo "ZACOS_FILE ${f} missing"; fi
+apt-config dump APT::Periodic 2>/dev/null | tag ZACOS_APTCONF
+apt-config dump Unattended-Upgrade::Allowed-Origins 2>/dev/null | tag ZACOS_UU
+
+# Effective value of every sysctl set by the distribution (all sysctl.d files
+# except ours, in systemd-sysctl order: by file name, /etc over /run over
+# /usr/lib) compared with the live value. zacos=yes marks keys our
+# 90-zacos-*.conf files set as well.
+declare -A base_val=() src_of=()
+for dir in /usr/lib/sysctl.d /run/sysctl.d /etc/sysctl.d; do
+    for f in "$dir"/*.conf; do
+        [ -e "$f" ] || continue
+        src_of["$(basename "$f")"]="$f"
+    done
+done
+declare -A zacos_key=()
+for f in /usr/lib/sysctl.d/90-zacos-*.conf; do
+    while IFS='=' read -r key _; do
+        zacos_key["$(echo "$key" | xargs)"]=1
+    done < <(grep -Ev '^[[:space:]]*(#|;|$)' "$f")
+done
+while IFS= read -r name; do
+    case "$name" in 90-zacos-*) continue ;; esac
+    while IFS='=' read -r key value; do
+        key="$(echo "$key" | xargs)"; key="${key#-}"; key="${key//\//.}"
+        case "$key" in *'*'*|'') continue ;; esac
+        base_val["$key"]="$(echo "$value" | xargs)"
+    done < <(grep -Ev '^[[:space:]]*(#|;|$)' "${src_of[$name]}" | grep '=')
+done < <(printf '%s\n' "${!src_of[@]}" | LC_ALL=C sort)
+norm() {  # hex -> decimal, collapse whitespace
+    local v
+    v="$(echo "$1" | xargs)"
+    case "$v" in 0x*|0X*) printf '%d' "$v" ;; *) printf '%s' "$v" ;; esac
+}
+for key in $(printf '%s\n' "${!base_val[@]}" | LC_ALL=C sort); do
+    actual="$(sysctl -n "$key" 2>/dev/null)" || actual="n/a"
+    echo "ZACOS_BASESYSCTL ${key}|$(norm "${base_val[$key]}")|$(norm "$actual")|zacos=$([ -n "${zacos_key[$key]:-}" ] && echo yes || echo no)"
+done
+
 echo "== units"
 for u in NetworkManager-wait-online.service fstrim.timer systemd-oomd.service \
-         power-profiles-daemon.service systemd-zram-setup@zram0.service; do
+         power-profiles-daemon.service systemd-zram-setup@zram0.service \
+         apparmor.service apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service; do
     echo "ZACOS_UNIT ${u} enabled=$(systemctl is-enabled "$u" 2>/dev/null) active=$(systemctl is-active "$u" 2>/dev/null)"
 done
 failed="$(systemctl list-units --failed --no-legend --plain 2>/dev/null | awk '{print $1}')"

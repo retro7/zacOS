@@ -2,3 +2,4 @@
 /etc/issue.zacos
 /etc/issue.net.zacos
 /etc/xdg/fastfetch/config.jsonc
+/etc/apt/apt.conf.d/51zacos-unattended-upgrades

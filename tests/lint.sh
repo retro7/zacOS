@@ -73,7 +73,7 @@ begin
 for f in scripts/*.sh; do
     [[ "${f}" == scripts/lib.sh ]] && continue
     bad="$(code_of "${f}" | awk '
-        inblock { if ($0 ~ /^[[:space:]]*'"'"'[[:space:]]*$/) inblock = 0; next }
+        inblock { if ($0 ~ /^[[:space:]]*'"'"'/) inblock = 0; next }
         /in_chroot[^#]*-c '"'"'[[:space:]]*$/ { inblock = 1; next }
         /(^|[[:space:];|&(])(apt|apt-get|apt-cache|dpkg|dpkg-query|dpkg-divert|dpkg-reconfigure|debconf-set-selections|update-initramfs|locale-gen|update-locale)([[:space:]]|$)/ {
             if ($0 !~ /(in_chroot|chroot_apt)[[:space:]]/) print f ":" NR ": " $0
@@ -91,11 +91,13 @@ grep -q 'remove_policy_rc_d' scripts/40-rootfs.sh || fail "40-rootfs.sh: policy-
 done_section "policy-rc.d"
 
 # ------------------------------------------------------------ other files
-if python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' tests/qmp.py; then
-    pass "python syntax: tests/qmp.py"
-else
-    fail "python syntax: tests/qmp.py"
-fi
+for py in tests/qmp.py scripts/recommends-report.py; do
+    if python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' "${py}"; then
+        pass "python syntax: ${py}"
+    else
+        fail "python syntax: ${py}"
+    fi
+done
 
 if command -v grub-script-check >/dev/null; then
     tmp="$(mktemp)"

@@ -1,0 +1,11 @@
+// zacOS: automatic security updates from the Ubuntu archive.
+// The stock 50unattended-upgrades builds its origins from ${distro_id}, which
+// is "zacOS" here (lsb-release), so on its own it would match no repository and
+// silently install nothing. These entries name Ubuntu's origins explicitly,
+// mirroring the stock Ubuntu list (apt appends them to Allowed-Origins).
+Unattended-Upgrade::Allowed-Origins {
+        "Ubuntu:${distro_codename}";
+        "Ubuntu:${distro_codename}-security";
+        "UbuntuESMApps:${distro_codename}-apps-security";
+        "UbuntuESM:${distro_codename}-infra-security";
+};

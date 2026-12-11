@@ -8,6 +8,9 @@ systemd systemd-sysv systemd-resolved systemd-timesyncd udev dbus kmod
 systemd-oomd systemd-zram-generator
 # boot: casper requires initramfs-tools (see docs/TUNING.md / report)
 initramfs-tools zstd
+# Recommends of the debootstrap base packages (debootstrap installs without
+# Recommends, and apt does not add them retroactively)
+bsdextrautils debconf-i18n e2fsprogs-l10n libgpg-error-l10n libgpm2 util-linux-extra
 # admin basics
 sudo bash-completion less nano ca-certificates
 procps psmisc file lsof htop curl
