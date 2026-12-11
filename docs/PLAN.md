@@ -13,7 +13,7 @@ zacOS คือ Linux distribution ที่หน้าตาและควา
 | เรื่อง | ตัดสินใจ | เหตุผล |
 |---|---|---|
 | ฐานระบบ | Ubuntu 26.04 LTS (`resolute`) สร้างด้วย `debootstrap` แบบ minimal | ได้ kernel 7.0, systemd 259, Mesa/ไดรเวอร์ใหม่, อัปเดตความปลอดภัยระยะยาว |
-| Kernel | `linux-image-generic` ของ Ubuntu (เซ็นแล้ว) + การปรับแต่งของเรา | Secure Boot ใช้ได้ และได้แพตช์ความปลอดภัยต่อเนื่อง — kernel คอมไพล์เองเป็นงานอนาคต (ข้อ 8) |
+| Kernel | `linux-image-generic` ของ Ubuntu (เซ็นแล้ว) + การปรับแต่งของเรา | Secure Boot ใช้ได้ และได้แพตช์ความปลอดภัยต่อเนื่อง — kernel คอมไพล์เองเป็นตัวเลือกเสริมใน M6 |
 | เครื่องยนต์เดสก์ท็อป | KDE Plasma 6.6 บน Wayland (KWin) | มี global menu, blur, gesture แบบ 1:1, ตั้งค่าได้ครบ และเร็ว — เราเขียนชั้นหน้าตา zacOS ทับทั้งหมด |
 | เซิร์ฟเวอร์แสดงผล | Wayland อย่างเดียว (มี XWayland ไว้รันแอปเก่า) ไม่ลง Xorg server | เบากว่า ลื่นกว่า |
 | แพ็กเกจ | ไม่มี snapd — ใช้ apt + Flatpak (Flathub) ผ่าน Discover | บูตเร็วขึ้น ใช้ RAM น้อยลง |
@@ -24,8 +24,8 @@ zacOS คือ Linux distribution ที่หน้าตาและควา
 | ฟอนต์ | Inter (UI), JetBrains Mono (terminal), Noto Sans Thai (ภาษาไทย) | ไลเซนส์เปิด มีใน archive |
 | ภาษา | อังกฤษ + ไทย (`en_US.UTF-8`, `th_TH.UTF-8`), คีย์บอร์ด us+th, timezone เริ่มต้น Asia/Bangkok | |
 
-สิ่งที่ **ไม่ได้** อยู่ในขอบเขตเวอร์ชัน 0.1: เขียน kernel/compositor เองจากศูนย์, Dock ที่ไอคอนขยายตามเมาส์,
-การสลับปุ่ม Ctrl↔Cmd ทั้งระบบ, apt repository ของ zacOS เอง (ดูข้อ 8)
+สิ่งที่ **ไม่ได้** อยู่ในขอบเขตเวอร์ชัน 0.1: เขียน kernel/compositor เองจากศูนย์ (kernel ที่ปรับ config แล้วคอมไพล์เอง
+อยู่ใน M6), Dock ที่ไอคอนขยายตามเมาส์, การสลับปุ่ม Ctrl↔Cmd ทั้งระบบ, apt repository ของ zacOS เอง (ดูข้อ 8)
 
 เรื่อง "ประสิทธิภาพเหมือน macOS": ความลื่นจริงขึ้นกับฮาร์ดแวร์และไดรเวอร์กราฟิกของเครื่องที่ติดตั้ง
 เราปรับแต่งทุกจุดที่ระบบปฏิบัติการควบคุมได้ (ข้อ 5) และวัดผลเป็นตัวเลข ไม่รับประกันว่าจะเท่า macOS บนเครื่อง Apple
@@ -177,6 +177,22 @@ docs/                    PLAN.md, ARCHITECTURE.md, TUNING.md
 
 เกณฑ์รับงาน: workflow ผ่าน `actionlint` (ถ้าติดตั้งได้), README ทำตามแล้ว build ได้จริง
 
+### M6 — kernel ของ zacOS (ตัวเลือกเสริม ทำหลัง M5)
+
+งาน
+- แพ็กเกจ `linux-zacos`: คอมไพล์จากซอร์ส kernel ของ Ubuntu รุ่นเดียวกับฐาน (`apt-get source`) + config fragment
+  ของเราใน `packages/linux-zacos/` (เช่น preemption เต็มเป็นค่าเริ่มต้น, ปรับ timer/scheduler สำหรับเดสก์ท็อป,
+  ปิดตัวเลือก debug ที่ไม่ใช้, ต่อท้ายชื่อรุ่นด้วย `-zacos`) ทุกตัวเลือกที่เปลี่ยนต้องมีเหตุผลใน `docs/TUNING.md`
+- ตรวจ config ของ kernel Ubuntu ก่อน เพื่อไม่เปลี่ยนสิ่งที่เปิดอยู่แล้ว และประเมิน scheduler แบบ `sched_ext`
+  ซึ่งใช้กับ kernel เดิมได้โดยไม่ต้องคอมไพล์
+- `KERNEL=ubuntu|zacos` ในระบบ build — ค่าเริ่มต้นยังเป็น `ubuntu` (เซ็นแล้ว ใช้ Secure Boot ได้)
+  เมื่อเลือก `zacos` ให้ติดตั้งคู่กับ kernel ของ Ubuntu และคง kernel ของ Ubuntu ไว้ในเมนู GRUB เป็นทางถอย
+- เอกสารบอกชัดว่า kernel ที่คอมไพล์เองต้องปิด Secure Boot หรือลงทะเบียนกุญแจ (MOK) เอง
+  และต้อง build ใหม่ทุกครั้งที่มีแพตช์ความปลอดภัย
+
+เกณฑ์รับงาน: คอมไพล์สำเร็จและได้ไฟล์ .deb, ISO ที่ build ด้วย `KERNEL=zacos` บูตใน QEMU ผ่าน selftest
+(`uname -r` ลงท้าย `-zacos`), บันทึกเวลาคอมไพล์ — ตัวเลข latency ต้องวัดบนเครื่องจริง ไม่ใช่ใน QEMU แบบ TCG
+
 ## 6. วิธีทำงานและการตรวจ
 
 - ผู้ลงมือทำ (Opus) ทำทีละ milestone ตามลำดับ ไม่ commit และไม่ push เอง — ผู้ตรวจเป็นคน commit/push หลังตรวจผ่าน
@@ -196,7 +212,6 @@ docs/                    PLAN.md, ARCHITECTURE.md, TUNING.md
 
 ## 8. งานอนาคต (หลัง 0.1)
 
-- kernel คอมไพล์เอง (config เฉพาะ, scheduler แบบ `sched_ext`) เป็นตัวเลือกเสริม
 - Dock ที่ไอคอนขยายตามเมาส์ (plasmoid เขียนเอง), Quick Look, โหมดคีย์บอร์ดแบบ Mac
 - apt repository ของ zacOS สำหรับอัปเดตแพ็กเกจ `zacos-*`
 - ธีมแอป (Kvantum) และหน้าจอล็อกที่เขียนเอง
