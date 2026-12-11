@@ -8,6 +8,17 @@ zacOS คือ Linux distribution ที่หน้าตาและควา
 เอกสารนี้เป็นทั้งแผนสำหรับเจ้าของโปรเจกต์ และเป็นสเปกที่ผู้ลงมือทำ (implementer) ต้องทำตาม
 ผู้ตรวจ (reviewer) จะตรวจงานแต่ละ milestone เทียบกับ "เกณฑ์รับงาน" ในเอกสารนี้
 
+## สถานะ
+
+| Milestone | สถานะ |
+|---|---|
+| M1 โครง build + ISO ที่บูตได้ + ปรับแต่งระบบ | ผ่านการตรวจแล้ว (2026-12-11) |
+| M2 เดสก์ท็อป zacOS | กำลังทำ |
+| M3 แบรนด์ตลอดเส้นทางบูต | ยังไม่เริ่ม |
+| M4 ตัวติดตั้ง | ยังไม่เริ่ม |
+| M5 CI และเอกสาร | ยังไม่เริ่ม |
+| M6 kernel ของ zacOS (เสริม) | ยังไม่เริ่ม |
+
 ## 1. ขอบเขตและข้อตกลงที่ตัดสินใจแล้ว
 
 | เรื่อง | ตัดสินใจ | เหตุผล |
@@ -87,6 +98,13 @@ docs/                    PLAN.md, ARCHITECTURE.md, TUNING.md
    ล้มพร้อมข้อความแนะนำ `BROWSER=falkon` (ใน sandbox ที่ใช้พัฒนาเข้าได้เฉพาะ archive ของ Ubuntu จึงใช้ `falkon`)
 9. แพ็กเกจของเราสร้างด้วย `dpkg-deb --root-owner-group --build` เวอร์ชันมาจาก `build.conf`
 10. build ซ้ำสองรอบจากสถานะเดียวกันต้องสำเร็จทั้งสองรอบ (idempotent)
+11. ติดตั้งแพ็กเกจ **พร้อม Recommends** (ชุด dependency ที่ Ubuntu ทดสอบแล้ว) สิ่งที่ตั้งใจไม่เอาให้ใส่ใน
+    `config/packages/exclude.list` พร้อมเหตุผล — มีผลตอน build เท่านั้น ไม่ pin ใน image (ยกเว้น snapd)
+    build ต้องล้มถ้ามี Recommends ที่ขาดโดยไม่ได้ระบุไว้ (`build/stages/rootfs.missing-recommends.txt`)
+12. chroot ของ build ต้องไม่เห็นอุปกรณ์ของ host: `/dev` เป็น tmpfs ส่วนตัวที่มีเฉพาะ pseudo-device,
+    `/proc/sys` อ่านอย่างเดียว และตัดสิทธิ์ `mknod` — ห้ามผูก `/dev` ของ host เข้า chroot
+13. ความปลอดภัยพื้นฐานของ Ubuntu ต้องคงอยู่: AppArmor, ค่า sysctl ของ distribution, และ `unattended-upgrades`
+    ที่ชี้ origin ของ Ubuntu ถูกต้อง (os-release ของเราเป็น zacOS จึงต้องระบุเอง) — selftest ตรวจทุกครั้ง
 
 ## 5. Milestones
 

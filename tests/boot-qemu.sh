@@ -15,7 +15,7 @@
 # users get. The guest's zacos-selftest.service prints a report on the serial
 # console; this script parses it and fails unless every check passes.
 #
-# Evidence per mode in $ZACOS_BUILD_DIR/test/<mode>[-usb]/: serial.log,
+# Evidence per mode in $ZACOS_BUILD_DIR/test/<iso name>/<mode>[-usb]/: serial.log,
 # selftest.txt (the report), checks.txt (verdicts), screenshots *.png.
 # Only the QEMU process started here is ever killed (by PID), always.
 # shellcheck disable=SC2054,SC2317  # QEMU options contain commas; check() calls helpers indirectly
@@ -94,7 +94,8 @@ screenshot() {
 run_mode() {
     local mode="$1"
     local name="${mode}"; [[ "${MEDIA}" == cdrom ]] || name="${mode}-${MEDIA}"
-    local out="${TEST_DIR}/${name}"
+    local iso_base; iso_base="$(basename -- "${ISO}" .iso)"
+    local out="${TEST_DIR}/${iso_base}/${name}"
     safe_rm "${out}"
     mkdir -p -- "${out}"
     log "[${name}] booting $(basename -- "${ISO}") (timeout ${TIMEOUT}s)"
@@ -225,8 +226,19 @@ run_mode() {
     check "I/O scheduler SSD -> mq-deadline" has_re '^ZACOS_DISK name=sd[a-z]+ type=disk rota=0 sched=mq-deadline serial=ZACOS-SSD$'
     check "I/O scheduler NVMe -> none" has_re '^ZACOS_DISK name=nvme[0-9]+n[0-9]+ type=disk rota=0 sched=none serial=ZACOS-NVME$'
     # Security baseline.
-    check "AppArmor enabled with profiles in enforce mode" has_re '^ZACOS_APPARMOR enabled=Y profiles=[1-9][0-9]* enforce=[1-9][0-9]*$'
-    check "apparmor.service active" has_re '^ZACOS_UNIT apparmor.service enabled=enabled active=active$'
+    check "AppArmor LSM enabled" has_re '^ZACOS_APPARMOR enabled=Y lsm=yes '
+    check "apparmor.service enabled" has_re '^ZACOS_UNIT apparmor.service enabled=enabled '
+    # Live session: Ubuntu's unit skips loading by design (see zacos-selftest);
+    # then the self-test loads the profiles itself and they must all enforce.
+    if has_re '^ZACOS_APPARMOR_SERVICE condition=no live=yes$'; then
+        check "apparmor.service skipped only by Ubuntu's live-session condition" has_re '^ZACOS_UNIT apparmor.service enabled=enabled active=inactive$'
+        check "AppArmor profiles load and enforce (live session: loaded by self-test)" \
+            has_re '^ZACOS_APPARMOR_LOADTEST rc=0 profiles=[1-9][0-9]* enforce=[1-9][0-9]*$'
+    else
+        check "apparmor.service active" has_re '^ZACOS_UNIT apparmor.service enabled=enabled active=active$'
+        check "AppArmor profiles loaded at boot, in enforce mode" \
+            has_re '^ZACOS_APPARMOR enabled=Y lsm=yes profiles=[1-9][0-9]* enforce=[1-9][0-9]*$'
+    fi
     local pk
     for pk in libpam-systemd libnss-systemd polkitd wpasupplicant apparmor unattended-upgrades linux-sysctl-defaults; do
         check "package installed: ${pk}" has "ZACOS_PKGSTATE ${pk} installed"
